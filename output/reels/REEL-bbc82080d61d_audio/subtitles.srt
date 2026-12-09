@@ -1,0 +1,112 @@
+1
+00:00:00,000 --> 00:00:02,640
+Nvidia chips diverted to China,
+
+2
+00:00:02,640 --> 00:00:05,280
+exec charged in federal indictment
+
+3
+00:00:05,780 --> 00:00:08,179
+A Megaspeed executive rerouted billions
+
+4
+00:00:08,179 --> 00:00:10,580
+in Nvidia processors to a
+
+5
+00:00:10,580 --> 00:00:12,980
+Chinese firm, breaching export rules
+
+6
+00:00:13,480 --> 00:00:15,784
+Megaspeed, a Singapore‑based company, sits
+
+7
+00:00:15,784 --> 00:00:18,088
+at the center of a
+
+8
+00:00:18,088 --> 00:00:20,391
+wider scandal involving Nvidia’s CEO
+
+9
+00:00:20,391 --> 00:00:22,695
+and alleged Chinese intelligence ties
+
+10
+00:00:22,695 --> 00:00:24,999
+and U.S. investigations underway now
+
+11
+00:00:25,499 --> 00:00:27,623
+Federal prosecutors allege Shuwei Shao,
+
+12
+00:00:27,623 --> 00:00:29,747
+head of an unnamed Chinese
+
+13
+00:00:29,747 --> 00:00:31,871
+electronics firm, conspired with Megaspeed
+
+14
+00:00:31,871 --> 00:00:33,995
+to ship high‑performance servers containing
+
+15
+00:00:33,995 --> 00:00:36,119
+Nvidia chips to China, valued
+
+16
+00:00:36,119 --> 00:00:38,243
+at billions of dollars
+
+17
+00:00:38,743 --> 00:00:40,769
+If convicted, the scheme could
+
+18
+00:00:40,769 --> 00:00:42,795
+trigger tighter export controls and
+
+19
+00:00:42,795 --> 00:00:44,820
+deepen U.S. concerns over technology
+
+20
+00:00:44,820 --> 00:00:46,846
+transfer to Beijing and prompt
+
+21
+00:00:46,846 --> 00:00:48,871
+new sanctions on related firms
+
+22
+00:00:49,371 --> 00:00:51,627
+The case proceeds to trial
+
+23
+00:00:51,627 --> 00:00:53,883
+later this year, while regulators
+
+24
+00:00:53,883 --> 00:00:56,139
+review related supply‑chain safeguards and
+
+25
+00:00:56,139 --> 00:00:58,395
+Congress considers legislative reforms now
+
+26
+00:00:58,895 --> 00:01:00,511
+Follow The Daily Precinct for
+
+27
+00:01:00,511 --> 00:01:02,127
+clear updates on the stories
+
+28
+00:01:02,127 --> 00:01:03,743
+shaping America.
+

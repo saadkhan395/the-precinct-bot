@@ -33,13 +33,12 @@ def main():
             print(f"Skipping story: {e}")
 
     if not story or not script:
-        print("No suitable story found. Exiting.")
+        print("No suitable story found.")
         return
 
     cid = "REEL-" + str(story["Cluster ID"])
     print(f"Generating video for: {cid}")
     
-    # Captures scene-by-scene voiceover + exact durations
     vo_path, srt_path, total_duration, scene_durations = generate_voiceover(script, cid)
 
     urls, used = [], set()
@@ -57,23 +56,43 @@ def main():
     urls.append(main_img)
 
     music = get_track_for_category(script["category"])
-    
-    # Pass exact durations to ensure perfect sync
     scenes, folder = render_scenes(cid, script, urls, scene_durations)
     
     final = f"output/reels/{cid}.mp4"
-    build_video(scenes, folder, final, vo_path, srt_path, music)
+    
+    try:
+        build_video(scenes, folder, final, vo_path, srt_path, music)
+        status_msg = "Draft"
+        error_msg = ""
+        print(f"REEL OK: {final}")
+    except Exception as e:
+        print(f"CRITICAL RENDER ERROR: {e}")
+        status_msg = "Rejected"
+        error_msg = f"Render Error: {str(e)[:200]}"
+    
     shutil.rmtree(folder, ignore_errors=True)
 
     values = {
-        "Content ID": cid, "Content Type": "reel", "Topic": story["Headline"], "Source": story["Outlets"],
-        "Source URL": story["Source URLs"], "Source Publication Date": story["Earliest Published (UTC)"],
-        "Research Date": story["Research Timestamp (UTC)"], "Creation Date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "Status": "Draft", "Caption": f"📌 {script['category'].upper()}\n\n{script['caption']}\n\n💡 Why it matters:\n{script['why_it_matters']}\n\nSources: {story['Outlets']}\n\n" + " ".join(script["hashtags"]),
-        "Alt Text": f"Vertical video. {script['caption']}", "Creative Format": f"elite; {total_duration:.1f}s; {script['category']} Audio", "Validation Result": "pending",
+        "Content ID": cid, 
+        "Content Type": "reel", 
+        "Topic": story["Headline"], 
+        "Source": story["Outlets"],
+        "Source URL": story["Source URLs"], 
+        "Source Publication Date": story["Earliest Published (UTC)"],
+        "Research Date": story["Research Timestamp (UTC)"], 
+        "Creation Date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "Status": status_msg,
+        "Caption": f"📌 {script['category'].upper()}\n\n{script['caption']}\n\n💡 Why it matters:\n{script['why_it_matters']}\n\nSources: {story['Outlets']}\n\n" + " ".join(script["hashtags"]),
+        "Alt Text": f"Vertical video. {script['caption']}", 
+        "Creative Format": f"elite; {total_duration:.1f}s; {script['category']} Audio", 
+        "Validation Result": "pending", 
+        "Error Message": error_msg
     }
     content_ws.append_row([values.get(h, "") for h in headers], value_input_option="RAW")
-    print(f"REEL OK: {final}")
+    
+    if status_msg == "Rejected":
+        raise RuntimeError(f"Video rendering failed: {error_msg}")
 
 if __name__ == "__main__":
     main()
+    

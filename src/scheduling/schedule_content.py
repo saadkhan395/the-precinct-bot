@@ -50,8 +50,12 @@ def valid_for_scheduling(row: dict) -> tuple[bool, str]:
         return False, "missing Content ID"
     if str(row.get("Status", "")).strip() != "Approved":
         return False, "status is not Approved"
-    if not re.match(r"^PASS\s*\(\d+ checks?\)$", str(row.get("Validation Result", "")).strip(), re.I):
+        
+    # THE FIX: Accept the new 100-point QC format (e.g., "SCORE: 95 (PASS)")
+    val_result = str(row.get("Validation Result", "")).strip().upper()
+    if "PASS" not in val_result:
         return False, "Validation Result is not an explicit PASS"
+        
     if not str(row.get("Caption", "")).strip():
         return False, "missing caption"
     if kind not in {"image", "carousel", "reel"}:

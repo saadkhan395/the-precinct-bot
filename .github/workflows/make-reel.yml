@@ -42,12 +42,14 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
 
       - name: Save video to repo
-        run: |
-          git config user.name "daily-precinct-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add output/reels output/audio
-          if ! git diff --cached --quiet; then
-            git commit -m "Add generated reel"
-            git pull --rebase origin main
-            git push
-          fi
+  run: |
+    mkdir -p output/reels
+    mkdir -p output/audio
+    git config user.name "daily-precinct-bot"
+    git config user.email "bot@users.noreply.github.com"
+    git add output/reels output/audio || true
+    if ! git diff --cached --quiet; then
+      git commit -m "Add generated reel"
+      git pull --rebase origin main
+      git push
+    fi

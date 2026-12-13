@@ -8,12 +8,13 @@ import gspread
 from publish import facebook, instagram
 
 MAX_PER_RUN = 5
+MAX_PUBLISH_ATTEMPTS = 3
 CONTENT_HEADERS = [
     "Content ID", "Content Type", "Topic", "Source", "Source URL", 
     "Source Publication Date", "Research Date", "Creation Date", "Status", 
     "Scheduled Time", "Published Time", "Facebook Post ID", "Instagram Media ID", 
     "Caption", "Alt Text", "Creative Format", "Competitor Inspiration Category", 
-    "Validation Result", "Error Message",
+    "Validation Result", "Error Message", "Publish Attempts"
 ]
 
 def connect():
@@ -71,6 +72,12 @@ def main():
     sh = connect()
     content_ws = get_content_ws(sh)
     headers = content_ws.row_values(1)
+    
+    # Add Publish Attempts column if missing
+    if "Publish Attempts" not in headers:
+        headers.append("Publish Attempts")
+        content_ws.update_cell(1, len(headers), "Publish Attempts")
+        
     col = {h: i + 1 for i, h in enumerate(headers)}
     rows = content_ws.get_all_records()
 
@@ -87,7 +94,14 @@ def main():
         if fb_id and ig_id:
             _set_cell(content_ws, col, idx, "Status", "Published")
             continue
-        due.append((idx, row, fb_id, ig_id))
+            
+        attempts = int(row.get("Publish Attempts") or 0)
+        if attempts >= MAX_PUBLISH_ATTEMPTS:
+            _set_cell(content_ws, col, idx, "Status", "Needs Fix")
+            _set_cell(content_ws, col, idx, "Error Message", f"Failed after {MAX_PUBLISH_ATTEMPTS} publish attempts.")
+            continue
+            
+        due.append((idx, row, fb_id, ig_id, attempts))
 
     if not due:
         print("No due content to publish.")
@@ -96,7 +110,7 @@ def main():
     print(f"Found {len(due)} due item(s).")
     published = 0
     
-    for sheet_row, row, existing_fb, existing_ig in due[:MAX_PER_RUN]:
+    for sheet_row, row, existing_fb, existing_ig, attempts in due[:MAX_PER_RUN]:
         cid = _get(row.get("Content ID"))
         ctype = _get(row.get("Content Type"))
         caption = _get(row.get("Caption"))
@@ -105,12 +119,13 @@ def main():
             paths = _media_paths(cid, ctype)
             if not paths:
                 print(f"SKIP: media missing for {cid}")
-                _set_cell(content_ws, col, sheet_row, "Status", "Rejected")
-                _set_cell(content_ws, col, sheet_row, "Error Message", "Media missing at publish time")
+                _set_cell(content_ws, col, sheet_row, "Status", "Needs Fix")
+                _set_cell(content_ws, col, sheet_row, "Error Message", "Media missing at publish time.")
                 continue
 
             fb_result = existing_fb
             ig_result = existing_ig
+            error_log = []
 
             if not existing_fb:
                 try:
@@ -120,6 +135,7 @@ def main():
                     print(f"Facebook OK: {fb_result}")
                 except Exception as e:
                     print(f"Facebook FAILED: {e}")
+                    error_log.append(f"FB Error: {str(e)[:150]}")
 
             if not existing_ig:
                 try:
@@ -130,6 +146,10 @@ def main():
                     print(f"Instagram OK: {ig_result}")
                 except Exception as e:
                     print(f"Instagram FAILED: {e}")
+                    error_log.append(f"IG Error: {str(e)[:150]}")
+
+            # Update Attempts
+            _set_cell(content_ws, col, sheet_row, "Publish Attempts", attempts + 1)
 
             if fb_result and ig_result:
                 _set_cell(content_ws, col, sheet_row, "Status", "Published")
@@ -138,8 +158,9 @@ def main():
                 published += 1
                 print(f"PUBLISHED: {cid}")
             else:
-                print(f"PARTIAL: {cid} (FB={bool(fb_result)}, IG={bool(ig_result)})")
-                _set_cell(content_ws, col, sheet_row, "Error Message", f"FB: {bool(fb_result)}, IG: {bool(ig_result)}")
+                print(f"PARTIAL: {cid}")
+                # Write the exact error to the sheet
+                _set_cell(content_ws, col, sheet_row, "Error Message", " | ".join(error_log))
                 
         except Exception as e:
             print(f"CRITICAL ERROR processing {cid}: {e}")

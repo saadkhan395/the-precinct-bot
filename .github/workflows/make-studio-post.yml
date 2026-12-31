@@ -38,6 +38,7 @@ jobs:
         run: |
           git config user.name "daily-precinct-bot"
           git config user.email "bot@users.noreply.github.com"
+          mkdir -p output/images output/carousels output/reels
           git add output/images output/carousels output/reels
           if ! git diff --cached --quiet; then
             git commit -m "Add studio-rendered ${KIND}"

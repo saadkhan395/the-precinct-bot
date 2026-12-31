@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests feedparser pyyaml gspread google-auth groq
+      - run: pip install requests feedparser pyyaml gspread google-auth groq pillow
       # NOTE: only the secrets this job needs. No Facebook / Instagram / Meta token is available here.
       - name: Make the post through the studio
         run: python src/generate/make_studio_post.py "$KIND"

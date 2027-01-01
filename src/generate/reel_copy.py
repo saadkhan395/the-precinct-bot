@@ -6,13 +6,13 @@ from generate.groq_client import pick_model
 SYSTEM = """You are a senior broadcast news editor for a US political news brand.
 Write a 60-second video script based ONLY on the source text.
 
-STRUCTURE (Total length must be 125-145 words):
+STRUCTURE (Total length must be 105-120 words. The voice reads about 2 words per second, so NEVER go over 120 words):
 - Scene 1 (0-3s): Strong verified hook. Max 10 words.
-- Scene 2 (3-9s): What happened? Max 15 words.
-- Scene 3 (9-18s): Background and context. Max 25 words.
-- Scene 4 (18-30s): Evidence and important facts. Max 30 words.
-- Scene 5 (30-42s): Consequences and impact. Max 25 words.
-- Scene 6 (42-52s): What happens next? Max 20 words.
+- Scene 2 (3-9s): What happened? Max 12 words.
+- Scene 3 (9-18s): Background and context. Max 20 words.
+- Scene 4 (18-30s): Evidence and important facts. Max 25 words.
+- Scene 5 (30-42s): Consequences and impact. Max 20 words.
+- Scene 6 (42-52s): What happens next? Max 15 words.
 - Scene 7 (52-60s): "Follow The Daily Precinct for clear updates on the stories shaping America."
 
 STRICT RULES:

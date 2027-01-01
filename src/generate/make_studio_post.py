@@ -121,7 +121,17 @@ def main(kind):
 
     print(f"Sending {cid} to the studio...")
     try:
-        result = client.render(pkg, kind, cid, ROOT, timeout_s=3000 if kind == "reel" else 1200)
+        try:
+            result = client.render(pkg, kind, cid, ROOT, timeout_s=3000 if kind == "reel" else 1200)
+        except client.StudioRejected as e:
+            # A voice-over that simply runs longer than 60 s is a fine Reel (up to 85 s): ask for its real length, once.
+            secs = package.reel_seconds_from_rejection(e.reasons) if kind == "reel" else None
+            if not secs:
+                raise
+            print(f"Voice-over runs {secs}s, not the 60s requested. Asking the studio for a {secs}s Reel.")
+            pkg["options"]["target_duration_s"] = secs
+            pkg["version"] = int(pkg["version"]) + 1
+            result = client.render(pkg, kind, cid, ROOT, timeout_s=3000)
     except (client.StudioRejected, client.StudioNotPublishable) as e:
         print(f"STUDIO REFUSED: {e}")
         _save(content_ws, headers, cid, kind, story, caption, alt, "Rejected", "studio", "studio: rejected", str(e)[:300])

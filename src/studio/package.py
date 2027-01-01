@@ -168,3 +168,16 @@ def reel_package(story, script, caption, alt_text, version=1):
     pkg["script"] = {"scenes": scenes, "voiceover_text": _clip(script.get("voiceover_script", " ".join(s["text"] for s in scenes)), 3000)}
     pkg["options"] = {"aspect_ratios": ["9:16"], "target_duration_s": 60}
     return pkg
+
+
+MAX_REEL_S = 85  # Instagram Reels may run to 90 s; keep a little room under the studio limit.
+
+
+def reel_seconds_from_rejection(reasons):
+    """If the studio refused a Reel only because the voice-over ran longer or shorter than the requested
+    length, return the real length in whole seconds (when it is a sensible Reel length), else None."""
+    m = re.search(r"reel is (\d+(?:\.\d+)?)s but \d+s was requested", " ".join(str(r) for r in reasons or []))
+    if not m:
+        return None
+    secs = round(float(m.group(1)))
+    return secs if 15 <= secs <= MAX_REEL_S else None

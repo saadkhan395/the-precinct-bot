@@ -19,7 +19,7 @@ from generate.make_image_post import connect, get_content_ws, pick_story
 from generate.reel_copy import write_reel_script
 from generate.story_text import get_story_text
 from research.fetch_news import load_yaml
-from studio import client, package
+from studio import client, package, photo
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,6 +38,19 @@ def _save(content_ws, headers, cid, ctype, story, caption, alt, status, creative
         "Validation Result": validation, "Error Message": error,
     }
     content_ws.append_row(_row(headers, values), value_input_option="RAW")
+
+
+def _find_photo(story):
+    """A free, credited Wikimedia photo of the story's main subject, or None (the studio then draws the text design)."""
+    if os.environ.get("STUDIO_PHOTOS", "1") == "0":
+        return None
+    asset = photo.find_photo(story["Headline"])
+    print(f"Photo: {asset['subject']} | {asset['license']} | {asset['credit']}" if asset else "Photo: none found under a free licence - text design.")
+    return asset
+
+
+def _with_credit(caption, asset):
+    return photo.caption_with_credit(caption, asset)
 
 
 def main(kind):
@@ -59,12 +72,16 @@ def main(kind):
             print("No new fresh verified story.")
             return
         copy = write_copy(story["Headline"], story["Outlets"])
+        asset = _find_photo(story)
         caption = (
             f"📌 {copy['category'].upper()}\n\n{copy['caption']}\n\n💡 Why it matters:\n{copy['why_it_matters']}\n\n"
             f"{copy['cta']}\n\nSources: {story['Outlets']}\n\n" + " ".join(copy["hashtags"])
         )
+        caption = _with_credit(caption, asset)
         alt = f"{copy['category']} graphic from The Daily Precinct. Headline: {copy['headline']}. Why it matters: {copy['why_it_matters']}. Reported by {story['Outlets']}."
         pkg = package.image_package(story, copy, caption, alt, version)
+        if asset:
+            pkg["assets"] = [asset]
     else:
         feeds = load_yaml("config/sources.yaml")["feeds"]
         story = text = None
@@ -79,20 +96,28 @@ def main(kind):
         cid = ("CAR-" if kind == "carousel" else "REEL-") + str(story["Cluster ID"])
         if kind == "carousel":
             copy = write_carousel(story["Headline"], story["Outlets"], text)
+            asset = _find_photo(story)
             caption = (
                 f"📌 {copy['category'].upper()}\n\n{copy['caption']}\n\n💡 Why it matters:\n{copy['why_it_matters']}\n\n"
                 f"{copy['cta']}\n\nSources: {story['Outlets']}\n\n" + " ".join(copy["hashtags"])
             )
+            caption = _with_credit(caption, asset)
             alt = f"Carousel. {copy['cover_headline']}. {copy['caption']}"
             pkg = package.carousel_package(story, copy, caption, alt, version)
+            if asset:
+                pkg["assets"] = [asset]
         else:
             script = write_reel_script(story["Headline"], story["Outlets"], text)
+            asset = _find_photo(story)
             caption = (
                 f"📌 {script['category'].upper()}\n\n{script['caption']}\n\n💡 Why it matters:\n{script['why_it_matters']}\n\n"
                 f"Sources: {story['Outlets']}\n\n" + " ".join(script["hashtags"])
             )
+            caption = _with_credit(caption, asset)
             alt = f"Vertical video. {script['caption']}"
             pkg = package.reel_package(story, script, caption, alt, version)
+            if asset:
+                pkg["assets"] = [asset]
 
     print(f"Sending {cid} to the studio...")
     try:
